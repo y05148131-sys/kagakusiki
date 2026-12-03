@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中学2年 理科：化学式フラッシュカード（15種）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    sub {
+      font-size: 0.65em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.22em;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 font-sans">
+
+  <!-- ヘッダー -->
+  <header class="w-full max-w-xl flex flex-col sm:flex-row items-center justify-between gap-3 pb-2">
+    <div>
+      <span class="inline-block bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">中学2年 理科</span>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">化学式フラッシュカード</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-direction" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+        化学式 → 物質名
+      </button>
+      <button id="btn-shuffle" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer" title="カードをシャッフル">
+        🔀 シャッフル
+      </button>
+    </div>
+  </header>
+
+  <!-- メインエリア -->
+  <main class="w-full max-w-xl flex-1 flex flex-col justify-center my-2">
+
+    <!-- フィルター＆進捗バー -->
+    <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex gap-1.5">
+          <button data-filter="all" class="filter-btn bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            すべて (<span id="count-all">15</span>)
+          </button>
+          <button data-filter="unlearned" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            要復習 (<span id="count-unlearned">15</span>)
+          </button>
+          <button data-filter="mastered" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            覚えた (<span id="count-mastered">0</span>)
+          </button>
+        </div>
+        <button id="btn-reset" class="text-xs text-slate-400 hover:text-rose-600 underline transition cursor-pointer">
+          記録をリセット
+        </button>
+      </div>
+
+      <!-- 進捗プログレスバー -->
+      <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+        <div id="progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex justify-between text-xs text-slate-500 mt-1.5">
+        <span id="card-position">1 / 15 枚目</span>
+        <span id="mastery-rate">習得率: 0%</span>
+      </div>
+    </div>
+
+    <!-- フラッシュカード本体 -->
+    <div id="card-stage" class="w-full h-72 sm:h-80 perspective-1000 cursor-pointer no-select">
+      <div id="card-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+
+        <!-- 表面 -->
+        <div class="absolute inset-0 w-full h-full bg-white rounded-2xl shadow-md border border-slate-200 p-6 flex flex-col justify-between backface-hidden">
+          <div class="flex items-center justify-between">
+            <span id="front-badge" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">問題：化学式</span>
+            <span id="front-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">未習得</span>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center text-center my-2 px-2">
+            <div id="front-main" class="text-5xl sm:text-6xl font-black text-slate-900 tracking-wide">H<sub>2</sub></div>
+            <div id="front-sub" class="text-sm text-slate-400 mt-3">タップまたはスペースキーでめくる</div>
+          </div>
+
+          <div class="text-center text-xs text-slate-400">
+            クリックして答えを確認 ↻
+          </div>
+        </div>
+
+        <!-- 裏面 -->
+        <div class="absolute inset-0 w-full h-full bg-indigo-50 rounded-2xl shadow-md border-2 border-indigo-200 p-6 flex flex-col justify-between backface-hidden rotate-y-180">
+          <div class="flex items-center justify-between">
+            <span id="back-badge" class="text-xs font-bold text-indigo-700 bg-white px-2.5 py-1 rounded-md shadow-xs">答え</span>
+            <span id="back-symbol-chip" class="text-xs font-extrabold text-slate-600 bg-white px-2.5 py-1 rounded-md shadow-xs">H<sub>2</sub></span>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center text-center my-2 px-2">
+            <div id="back-main" class="text-3xl sm:text-4xl font-extrabold text-indigo-950">水素</div>
+            <div id="back-reading" class="text-sm font-medium text-indigo-600 mt-1">すいそ</div>
+            <div class="mt-4 bg-white/90 border border-indigo-100 rounded-xl p-3 max-w-md w-full">
+              <p class="text-xs font-bold text-indigo-800 mb-0.5">💡 テスト・実験のポイント</p>
+              <p id="back-tip" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                水素原子2個が結びついた分子。火をつけると音を立てて燃え、水ができる。
+              </p>
+            </div>
+          </div>
+
+          <div class="text-center text-xs text-indigo-500">
+            クリックして表面に戻る ↺
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- フィルター結果が0件のときの表示 -->
+    <div id="empty-state" class="hidden w-full h-72 sm:h-80 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex-col items-center justify-center text-center">
+      <div class="text-4xl mb-3">🎉</div>
+      <h2 class="text-lg font-bold text-slate-800 mb-1">該当するカードがありません</h2>
+      <p id="empty-message" class="text-sm text-slate-500 mb-4">すべての化学式を覚えました！素晴らしいです！</p>
+      <button id="btn-show-all" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer">
+        すべてのカードを表示する
+      </button>
+    </div>
+
+    <!-- 操作コントロール -->
+    <div id="controls-area" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <button id="btn-prev" class="bg-white hover:bg-slate-50 active:scale-98 text-slate-700 border border-slate-300 font-bold py-3 px-4 rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1">
+        ← 前へ
+      </button>
+
+      <button id="btn-unlearned" class="bg-amber-50 hover:bg-amber-100 active:scale-98 text-amber-800 border border-amber-300 font-bold py-3 px-4 rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1">
+        🤔 まだ
+      </button>
+
+      <button id="btn-mastered" class="bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold py-3 px-4 rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1">
+        ✅ 覚えた！
+      </button>
+
+      <button id="btn-next" class="bg-white hover:bg-slate-50 active:scale-98 text-slate-700 border border-slate-300 font-bold py-3 px-4 rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1">
+        次へ →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- フッター（キーボードショートカット案内） -->
+  <footer class="w-full max-w-xl text-center text-xs text-slate-400 pt-2">
+    キーボード操作：<kbd class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-600">Space</kbd> めくる ／
+    <kbd class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-600">←</kbd> <kbd class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-600">→</kbd> 移動 ／
+    <kbd class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-600">1</kbd> まだ ／
+    <kbd class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-600">2</kbd> 覚えた
+  </footer>
+
+  <script>
+    // 中学2年理科で覚える15種類の化学式データ
+    const INITIAL_FORMULAS = [
+      { id: 1,  formulaHtml: "H<sub>2</sub>",        name: "水素",               reading: "すいそ",                 tip: "水素原子2個が結びついた分子。火をつけると音を立てて燃え、水ができる。" },
+      { id: 2,  formulaHtml: "O<sub>2</sub>",        name: "酸素",               reading: "さんそ",                 tip: "酸素原子2個が結びついた分子。空気の約21%を占め、ものが燃えるのを助ける。" },
+      { id: 3,  formulaHtml: "N<sub>2</sub>",        name: "窒素",               reading: "ちっそ",                 tip: "窒素原子2個が結びついた分子。空気の約78%を占める。" },
+      { id: 4,  formulaHtml: "H<sub>2</sub>O",       name: "水",                 reading: "みず",                   tip: "水素原子2個と酸素原子1個からなる分子。電気分解すると水素と酸素（2：1）ができる。" },
+      { id: 5,  formulaHtml: "CO<sub>2</sub>",       name: "二酸化炭素",         reading: "にさんかたんそ",         tip: "炭素原子1個と酸素原子2個からなる分子。石灰水を白くにごらせる。" },
+      { id: 6,  formulaHtml: "NH<sub>3</sub>",       name: "アンモニア",         reading: "あんもにあ",             tip: "窒素原子1個と水素原子3個からなる分子。刺激臭があり、水に非常によく溶けてアルカリ性を示す。" },
+      { id: 7,  formulaHtml: "NaHCO<sub>3</sub>",    name: "炭酸水素ナトリウム", reading: "たんさんすいそなとりうむ", tip: "ベーキングパウダー（重曹）の主成分。加熱すると炭酸ナトリウム・水・二酸化炭素に分解する。" },
+      { id: 8,  formulaHtml: "Na<sub>2</sub>CO<sub>3</sub>", name: "炭酸ナトリウム", reading: "たんさんなとりうむ",   tip: "炭酸水素ナトリウムを加熱した後に残る白い固体。もとの物質より強いアルカリ性を示す。" },
+      { id: 9,  formulaHtml: "CuCl<sub>2</sub>",     name: "塩化銅",             reading: "えんかどう",             tip: "水に溶かすと青色の水溶液になる。電気分解すると陰極に銅、陽極に塩素が発生する。" },
+      { id: 10, formulaHtml: "NaCl",               name: "塩化ナトリウム",     reading: "えんかなとりうむ",       tip: "食塩の主成分。ナトリウム原子と塩素原子が1：1の割合で結びついている。" },
+      { id: 11, formulaHtml: "Ag<sub>2</sub>O",      name: "酸化銀",             reading: "さんかぎん",             tip: "黒色の固体。加熱すると酸素が発生し、白い光沢のある銀に分解する。" },
+      { id: 12, formulaHtml: "MgO",                name: "酸化マグネシウム",   reading: "さんかまぐねしうむ",     tip: "マグネシウムが燃えてできる白い粉末。もとのマグネシウムと酸素の質量比は 3：2。" },
+      { id: 13, formulaHtml: "CuO",                name: "酸化銅",             reading: "さんかどう",             tip: "銅を加熱して酸化させた黒い固体。炭素と混ぜて加熱すると還元されて銅に戻る。" },
+      { id: 14, formulaHtml: "FeS",                name: "硫化鉄",             reading: "りゅうかてつ",           tip: "鉄と硫黄の混合物を加熱してできる黒色の物質。磁石につかず、うすい塩酸を加えると硫化水素が発生する。" },
+      { id: 15, formulaHtml: "CuS",                name: "硫化銅",             reading: "りゅうかどう",           tip: "銅と硫黄が化合してできる黒色の固体。加熱すると反応が激しく進む。" }
+    ];
+
+    const STORAGE_KEY = "jh2_science_formulas_15_v1";
+
+    // 状態管理
+    let masteredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let deck = [...INITIAL_FORMULAS];
+    let currentFilter = "all"; // 'all' | 'unlearned' | 'mastered'
+    let currentIndex = 0;
+    let isFlipped = false;
+    let direction = "formula-to-name"; // 'formula-to-name' | 'name-to-formula'
+
+    // DOM要素
+    const cardStage = document.getElementById("card-stage");
+    const cardInner = document.getElementById("card-inner");
+    const emptyState = document.getElementById("empty-state");
+    const emptyMessage = document.getElementById("empty-message");
+    const controlsArea = document.getElementById("controls-area");
+
+    const frontBadge = document.getElementById("front-badge");
+    const frontStatus = document.getElementById("front-status");
+    const frontMain = document.getElementById("front-main");
+
+    const backSymbolChip = document.getElementById("back-symbol-chip");
+    const backMain = document.getElementById("back-main");
+    const backReading = document.getElementById("back-reading");
+    const backTip = document.getElementById("back-tip");
+
+    const countAll = document.getElementById("count-all");
+    const countUnlearned = document.getElementById("count-unlearned");
+    const countMastered = document.getElementById("count-mastered");
+    const progressBar = document.getElementById("progress-bar");
+    const cardPosition = document.getElementById("card-position");
+    const masteryRate = document.getElementById("mastery-rate");
+
+    const btnDirection = document.getElementById("btn-direction");
+    const btnShuffle = document.getElementById("btn-shuffle");
+    const btnReset = document.getElementById("btn-reset");
+    const btnShowAll = document.getElementById("btn-show-all");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnUnlearned = document.getElementById("btn-unlearned");
+    const btnMastered = document.getElementById("btn-mastered");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    // フィルター適用済みリスト取得
+    function getFilteredList() {
+      if (currentFilter === "unlearned") {
+        return deck.filter(item => !masteredIds.has(item.id));
+      }
+      if (currentFilter === "mastered") {
+        return deck.filter(item => masteredIds.has(item.id));
+      }
+      return deck;
+    }
+
+    // ローカルストレージ保存
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...masteredIds]));
+    }
+
+    // 統計・プログレスバー更新
+    function updateStats() {
+      const total = INITIAL_FORMULAS.length;
+      const masteredCount = masteredIds.size;
+      const unlearnedCount = total - masteredCount;
+      const rate = Math.round((masteredCount / total) * 100);
+
+      countAll.textContent = total;
+      countUnlearned.textContent = unlearnedCount;
+      countMastered.textContent = masteredCount;
+
+      progressBar.style.width = `${rate}%`;
+      masteryRate.textContent = `習得率: ${rate}%`;
+    }
+
+    // カード描画
+    function renderCard() {
+      updateStats();
+      const list = getFilteredList();
+
+      if (list.length === 0) {
+        cardStage.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        emptyState.classList.add("flex");
+        controlsArea.classList.add("opacity-40", "pointer-events-none");
+        cardPosition.textContent = "0 / 0 枚目";
+
+        if (currentFilter === "unlearned") {
+          emptyMessage.textContent = "要復習のカードはゼロです！全問マスターおめでとう！";
+        } else {
+          emptyMessage.textContent = "まだ「覚えた！」にチェックしたカードがありません。";
+        }
+        return;
+      }
+
+      cardStage.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      emptyState.classList.remove("flex");
+      controlsArea.classList.remove("opacity-40", "pointer-events-none");
+
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+
+      const item = list[currentIndex];
+      const isMastered = masteredIds.has(item.id);
+
+      // 次のカードへ切り替わるときに裏面が見えないよう、アニメーション無しで即座に表向きに戻す
+      isFlipped = false;
+      cardInner.classList.remove("transition-transform", "duration-500", "rotate-y-180");
+      void cardInner.offsetWidth; // リフロー強制で即座に表面状態を確定
+      cardInner.classList.add("transition-transform", "duration-500");
+
+      // 習得ステータスバッジ
+      if (isMastered) {
+        frontStatus.textContent = "✅ 覚えた";
+        frontStatus.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        frontStatus.textContent = "未習得";
+        frontStatus.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      }
+
+      // 出題方向に応じた表裏のテキスト設定
+      if (direction === "formula-to-name") {
+        frontBadge.textContent = "問題：化学式";
+        frontMain.innerHTML = item.formulaHtml;
+        frontMain.className = "text-5xl sm:text-6xl font-black text-slate-900 tracking-wide";
+
+        backSymbolChip.innerHTML = item.formulaHtml;
+        backMain.textContent = item.name;
+        backMain.className = item.name.length >= 8
+          ? "text-2xl sm:text-3xl font-extrabold text-indigo-950"
+          : "text-3xl sm:text-4xl font-extrabold text-indigo-950";
+        backReading.textContent = item.reading;
+        backReading.classList.remove("hidden");
+      } else {
+        frontBadge.textContent = "問題：物質名";
+        frontMain.textContent = item.name;
+        frontMain.className = item.name.length >= 8
+          ? "text-3xl sm:text-4xl font-black text-slate-900 tracking-wide"
+          : "text-4xl sm:text-5xl font-black text-slate-900 tracking-wide";
+
+        backSymbolChip.textContent = item.name;
+        backMain.innerHTML = item.formulaHtml;
+        backMain.className = "text-5xl sm:text-6xl font-black text-indigo-950 tracking-wide";
+        backReading.textContent = "";
+        backReading.classList.add("hidden");
+      }
+
+      backTip.textContent = item.tip;
+      cardPosition.textContent = `${currentIndex + 1} / ${list.length} 枚目`;
+    }
+
+    // カードをめくる
+    function toggleFlip() {
+      const list = getFilteredList();
+      if (list.length === 0) return;
+      isFlipped = !isFlipped;
+      if (isFlipped) {
+        cardInner.classList.add("rotate-y-180");
+      } else {
+        cardInner.classList.remove("rotate-y-180");
+      }
+    }
+
+    // 次へ・前へ
+    function nextCard() {
+      const list = getFilteredList();
+      if (list.length === 0) return;
+      currentIndex = (currentIndex + 1) % list.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      const list = getFilteredList();
+      if (list.length === 0) return;
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      renderCard();
+    }
+
+    // 習得ステータス変更
+    function markCurrent(mastered) {
+      const list = getFilteredList();
+      if (list.length === 0) return;
+      const item = list[currentIndex];
+
+      if (mastered) {
+        masteredIds.add(item.id);
+      } else {
+        masteredIds.delete(item.id);
+      }
+      saveProgress();
+
+      // フィルター中（要復習/覚えた）に状態が変わるとリストから抜けるためインデックス調整
+      const updatedList = getFilteredList();
+      if (updatedList.length === list.length) {
+        currentIndex = (currentIndex + 1) % updatedList.length;
+      } else if (currentIndex >= updatedList.length) {
+        currentIndex = 0;
+      }
+      renderCard();
+    }
+
+    // フィルター切り替え
+    function setFilter(filter) {
+      currentFilter = filter;
+      currentIndex = 0;
+      filterButtons.forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = "filter-btn bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer";
+        } else {
+          btn.className = "filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer";
+        }
+      });
+      renderCard();
+    }
+
+    // イベントリスナー
+    cardStage.addEventListener("click", toggleFlip);
+    btnNext.addEventListener("click", nextCard);
+    btnPrev.addEventListener("click", prevCard);
+    btnMastered.addEventListener("click", () => markCurrent(true));
+    btnUnlearned.addEventListener("click", () => markCurrent(false));
+
+    btnDirection.addEventListener("click", () => {
+      if (direction === "formula-to-name") {
+        direction = "name-to-formula";
+        btnDirection.textContent = "物質名 → 化学式";
+      } else {
+        direction = "formula-to-name";
+        btnDirection.textContent = "化学式 → 物質名";
+      }
+      renderCard();
+    });
+
+    btnShuffle.addEventListener("click", () => {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      currentIndex = 0;
+      renderCard();
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+    });
+
+    btnShowAll.addEventListener("click", () => setFilter("all"));
+
+    btnReset.addEventListener("click", () => {
+      if (confirm("習得記録をすべてリセットしますか？")) {
+        masteredIds.clear();
+        saveProgress();
+        deck = [...INITIAL_FORMULAS];
+        currentIndex = 0;
+        setFilter("all");
+      }
+    });
+
+    // キーボード操作
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        toggleFlip();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        nextCard();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        prevCard();
+      } else if (e.key === "1") {
+        markCurrent(false);
+      } else if (e.key === "2") {
+        markCurrent(true);
+      }
+    });
+
+    // タッチスワイプ対応（スマホ向け）
+    let touchStartX = 0;
+    cardStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    cardStage.addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 50) {
+        if (diffX < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // 初期描画
+    renderCard();
+  </script>
+</body>
+</html>
